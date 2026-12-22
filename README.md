@@ -24,7 +24,7 @@ xcodebuild test -project PharmacyFinder.xcodeproj -scheme PharmacyFinder \
 ```
 
 - **Unit tests** cover distance, ties, bad data, place search, permission, time limits and map fitting. `behavior.v1.json` holds the cases shared with the web app.
-- **Screen tests** use the real permission question with a simulated location, and run Apple's accessibility audit in light mode, dark mode and the largest text size.
+- **Screen tests** use the real permission question with a simulated location, and run Apple's accessibility audit in light mode, dark mode and the largest text size. A fourth audit, of text scaling, runs out of time on GitHub's machines, so run it on a Mac.
 
 ## How it works
 
