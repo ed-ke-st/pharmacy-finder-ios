@@ -1,0 +1,26 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick a simulator
+        run: |
+          id=$(xcrun simctl list devices available --json \
+            | jq -r '[.devices | to_entries[] | select(.key | test("iOS-27")) | .value[] | select(.name | startswith("iPhone 18 Pro"))][0].udid')
+          echo "DESTINATION=platform=iOS Simulator,id=$id" >> "$GITHUB_ENV"
+      - name: Build
+        run: xcodebuild build-for-testing -project PharmacyFinder.xcodeproj -scheme PharmacyFinder -destination "$DESTINATION" -derivedDataPath build -quiet
+      - name: Unit tests
+        run: xcodebuild test-without-building -project PharmacyFinder.xcodeproj -scheme PharmacyFinder -destination "$DESTINATION" -derivedDataPath build -only-testing:PharmacyFinderTests
+      - name: Screen tests
+        run: xcodebuild test-without-building -project PharmacyFinder.xcodeproj -scheme PharmacyFinder -destination "$DESTINATION" -derivedDataPath build -only-testing:PharmacyFinderUITests

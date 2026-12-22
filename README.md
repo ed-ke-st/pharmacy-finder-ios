@@ -1,0 +1,65 @@
+# Nearest pharmacy in Finland (iOS)
+
+A native SwiftUI app that finds the pharmacy closest to you in Finland, including Åland. Use your current location, or search for a town or district. It is the iOS version of [pharmacy-finder-web](https://github.com/ed-ke-st/pharmacy-finder-web).
+
+| Start | Result | Dark mode | Largest text |
+| --- | --- | --- | --- |
+| ![Start screen with a map of Finland and a round location button](docs/screenshots/start.png) | ![The nearest pharmacy to Helsinki Central Station, with three more](docs/screenshots/result.png) | ![The same result in dark mode](docs/screenshots/result-dark.png) | ![The same result at the largest text size](docs/screenshots/largest-text.png) |
+
+## Run it
+
+You need Xcode 27. The app runs on iOS 17 and later, on iPhone and iPad. There are no packages to install.
+
+1. Open `PharmacyFinder.xcodeproj`.
+2. Choose a simulator and press Run.
+3. In the simulator, choose Features > Location > Custom Location, and enter a place in Finland, such as 60.1719, 24.9414.
+
+To run it on your own iPhone, first choose your team under Signing & Capabilities.
+
+## Check it
+
+```sh
+xcodebuild test -project PharmacyFinder.xcodeproj -scheme PharmacyFinder \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
+```
+
+- **Unit tests** cover distance, ties, bad data, place search, permission, time limits and map fitting. `behavior.v1.json` holds the cases shared with the web app.
+- **Screen tests** use the real permission question with a simulated location, and run Apple's accessibility audit in light mode, dark mode and the largest text size.
+
+## How it works
+
+The pharmacy list ships inside the app as a dated snapshot. The app asks for your location only when you press the button, uses it once and works out the distances on the device. There is no backend, account or analytics. The nearest pharmacy and the next three appear as pins. Press a pin or a name to open its details, and the others fold away. "Directions in Google Maps" sends the pharmacy's position only.
+
+The map comes from Apple. Your exact location is never sent by the app, but Apple can tell roughly which area is on screen.
+
+Distances are straight lines, using the same formula as the web app. The reasons behind the main choices are in [docs/decisions](docs/decisions).
+
+A short tour of the code:
+
+| File | What it holds |
+| --- | --- |
+| `Finder.swift` | The app's state, and what happens when you search |
+| `Model/` | Distance, place search, data loading and map fitting |
+| `Location/LocationProvider.swift` | Permission, and one location with a time limit |
+| `Views/FinderScreen.swift` | The layouts for phone, iPad or landscape, and very large text |
+| `Views/PharmacyMap.swift` | The map, pins, pulse and zoom buttons |
+
+## Known limits
+
+- **The data source is good enough for a demonstration, but a production app would need further investigation.** The list has 811 pharmacies, and the Association of Finnish Pharmacies [counted 828](https://www.apteekkariliitto.fi/apteekkariliitto/apteekkitieto/) at the start of 2026. [ADR 001](docs/decisions/001-pharmacy-data.md) lists what to do first.
+- When the nearest result is more than 10 km away, the app links to the official directory.
+- Most positions come from street addresses, so they can be some tens of metres from the door.
+- The app does not show opening hours, stock or travel time.
+- The text is in English only. It is all in `Strings.swift`, ready for Finnish and Swedish.
+- It has only run in the simulator, not on a real iPhone or with a person using VoiceOver. [docs/accessibility.md](docs/accessibility.md) lists what was checked and what still needs a person.
+
+## How AI was used
+
+Claude wrote the code, tests and documentation, using the web app as the specification. Edward Stewart directed the design: a full-screen map, a round button that shrinks, a softly pulsing nearest pin, and results that fold. Edward also supplied the pharmacy pin, accepted the data source for this project and asked for accessibility to come first.
+
+## Licences
+
+The code is under the [MIT licence](LICENSE). The bundled data has its own terms:
+
+- `pharmacies.v1.json` combines the [Suomi.fi Finnish Service Catalogue](https://www.avoindata.fi/data/en_GB/dataset/palvelutietovaranto) (CC0 1.0) with data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The combined file is under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
+- `places.v1.json` is adapted from [GeoNames](https://www.geonames.org/), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

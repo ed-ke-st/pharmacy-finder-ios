@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "note": "Synthetic cases shared by the web and iOS apps. None of these are real pharmacies or user locations.",
+  "earthRadiusMetres": 6371008.8,
+  "toleranceMetres": 1,
+  "distances": [
+    { "name": "identical points", "from": [60, 25], "to": [60, 25], "metres": 0 },
+    { "name": "one degree of latitude at the equator", "from": [0, 0], "to": [1, 0], "metres": 111195.08 },
+    { "name": "one degree of longitude at 60 degrees north", "from": [60, 24], "to": [60, 25], "metres": 55597.01 },
+    { "name": "across the antimeridian", "from": [0, 179.5], "to": [0, -179.5], "metres": 111195.08 },
+    { "name": "pole to equator", "from": [90, 0], "to": [0, 123], "metres": 10007557.22 },
+    { "name": "antipodes", "from": [0, 0], "to": [0, 180], "metres": 20015114.44 }
+  ],
+  "invalidCoordinates": [
+    [91, 0], [-90.1, 0], [0, 180.1], [0, -181], [null, 25], ["60", 25]
+  ],
+  "nearest": [
+    {
+      "name": "picks the closest whatever the input order",
+      "from": [60, 25],
+      "pharmacies": [["c", 60.3, 25], ["a", 60.2, 25], ["b", 60.1, 25]],
+      "order": ["b", "a", "c"]
+    },
+    {
+      "name": "breaks an exact tie by id",
+      "from": [60, 25],
+      "pharmacies": [["node/9", 60.1, 25], ["node/10", 60.1, 25]],
+      "order": ["node/10", "node/9"]
+    },
+    { "name": "returns nothing for an empty list", "from": [60, 25], "pharmacies": [], "order": [] }
+  ]
+}
