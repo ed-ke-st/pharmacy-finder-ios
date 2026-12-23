@@ -32,7 +32,7 @@ jobs:
       - name: Start the simulator
         id: simulator
         if: always() && steps.build.outcome == 'success'
-        timeout-minutes: 15
+        timeout-minutes: 25
         run: |
           xcrun simctl bootstatus "$SIMULATOR_ID" -b
           # A new simulator sets itself up in the background for some minutes, and tests time out meanwhile.
