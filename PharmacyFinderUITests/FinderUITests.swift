@@ -109,6 +109,15 @@ final class FinderUITests: XCTestCase {
         XCTAssertFalse(notice.exists)
     }
 
+    func testSearchKeyPrefersExactTown() {
+        app.launch()
+        search("Tervo")
+        pressSearchKey()
+        XCTAssertTrue(answer.waitForExistence(timeout: 10))
+        XCTAssertEqual(answer.label, "Nearest to the centre of Tervo")
+        XCTAssertEqual(place.value as? String, "Tervo")
+    }
+
     func testSearchKeyPicksTheFirstMatch() {
         app.launch()
         search("kallio")

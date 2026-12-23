@@ -1,5 +1,6 @@
 # Nearest pharmacy in Finland (iOS)
 
+[![CI](https://github.com/ed-ke-st/pharmacy-finder-ios/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ed-ke-st/pharmacy-finder-ios/actions/workflows/ci.yml)
 A native SwiftUI app that finds the pharmacy closest to you in Finland, including Åland. Use your current location, or search for a town or district. It is the iOS version of [pharmacy-finder-web](https://github.com/ed-ke-st/pharmacy-finder-web).
 
 | Start | Result | Dark mode | Largest text |
