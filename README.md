@@ -27,7 +27,7 @@ xcodebuild test -project PharmacyFinder.xcodeproj -scheme PharmacyFinder \
 - **Unit tests** cover distance, ties, bad data, place search, permission, time limits and map fitting. `behavior.v1.json` holds the cases shared with the web app.
 - **Screen tests** use the real permission question with a simulated location, and run Apple's accessibility audit in light mode, dark mode and the largest text size. A fourth audit, of text scaling, runs out of time on GitHub's machines, so run it on a Mac.
 
-CI runs unit tests, functional screen tests and each of the three accessibility audits in separate XCTest invocations on one simulator, on a machine that is new for each run. Every group must pass the required `test` check. The workflow retains XCTest result bundles and logs for investigating failures.
+CI runs unit tests, functional screen tests and each of the three accessibility audits in separate XCTest invocations on one simulated iPhone 17 Pro with iOS 26.5, on a machine that is new for each run. Every group must pass the required `test` check. It uses Xcode 26.6 for now, because GitHub's Xcode 27 machines [overload once a simulator starts](https://github.com/actions/runner-images/issues/15553). The workflow retains XCTest result bundles and logs for investigating failures.
 
 ## How it works
 

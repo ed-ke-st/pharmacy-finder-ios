@@ -9,7 +9,9 @@ permissions:
 
 jobs:
   test:
-    runs-on: xcode-27
+    # On GitHub's xcode-27 machines a running simulator overloads everything since 16 December 2026:
+    # https://github.com/actions/runner-images/issues/15553. Go back to xcode-27 when that is solved.
+    runs-on: macos-26
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
@@ -18,7 +20,7 @@ jobs:
           set -euo pipefail
           xcodebuild -version
           id=$(xcrun simctl list devices available --json \
-            | jq -er '[.devices | to_entries[] | select(.key | test("iOS-27")) | .value[] | select(.name | startswith("iPhone 18 Pro"))][0].udid')
+            | jq -er '[.devices | to_entries[] | select(.key | test("iOS-26-5")) | .value[] | select(.name | . == "iPhone 17 Pro")][0].udid')
           echo "SIMULATOR_ID=$id" >> "$GITHUB_ENV"
       - name: Build
         id: build
@@ -31,7 +33,15 @@ jobs:
         id: simulator
         if: always() && steps.build.outcome == 'success'
         timeout-minutes: 15
-        run: xcrun simctl bootstatus "$SIMULATOR_ID" -b
+        run: |
+          xcrun simctl bootstatus "$SIMULATOR_ID" -b
+          # A new simulator sets itself up in the background for some minutes, and tests time out meanwhile.
+          for _ in $(seq 24); do
+            load=$(sysctl -n vm.loadavg | awk '{print int($2)}')
+            echo "$(date +%T) load $load"
+            if [ "$load" -lt 12 ]; then break; fi
+            sleep 30
+          done
       - name: Unit tests
         if: always() && steps.simulator.outcome == 'success'
         timeout-minutes: 15
