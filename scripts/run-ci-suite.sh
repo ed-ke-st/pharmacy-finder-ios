@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Run one test group on a clean, disposable GitHub Actions simulator.
+# Run one test group on the GitHub Actions simulator, which the workflow has already started.
+# The machine is new for every run. Wiping the simulator between groups cost about six minutes each time,
+# and every group then ran while the fresh simulator was still busy setting itself up.
 set -euo pipefail
 
 suite=${1:?test group required}
@@ -24,9 +26,6 @@ case "$suite" in
 esac
 
 mkdir -p results
-xcrun simctl shutdown "$id" 2>/dev/null || true
-xcrun simctl erase "$id"
-xcrun simctl boot "$id"
 xcrun simctl bootstatus "$id" -b
 xcodebuild test-without-building -project PharmacyFinder.xcodeproj -scheme PharmacyFinder \
   -destination "platform=iOS Simulator,id=$id" -derivedDataPath build \

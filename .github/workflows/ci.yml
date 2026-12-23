@@ -20,12 +20,18 @@ jobs:
           id=$(xcrun simctl list devices available --json \
             | jq -er '[.devices | to_entries[] | select(.key | test("iOS-27")) | .value[] | select(.name | startswith("iPhone 18 Pro"))][0].udid')
           echo "SIMULATOR_ID=$id" >> "$GITHUB_ENV"
+          # Starts in the background while the app builds.
+          xcrun simctl boot "$id"
       - name: Build
         id: build
         timeout-minutes: 10
         run: |
           xcodebuild build-for-testing -project PharmacyFinder.xcodeproj -scheme PharmacyFinder \
             -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath build -quiet
+      - name: Wait for the simulator
+        if: always() && steps.build.outcome == 'success'
+        timeout-minutes: 15
+        run: xcrun simctl bootstatus "$SIMULATOR_ID" -b
       - name: Unit tests
         if: always() && steps.build.outcome == 'success'
         timeout-minutes: 15
