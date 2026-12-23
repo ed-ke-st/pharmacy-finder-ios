@@ -13,6 +13,8 @@ The target is WCAG 2.2 level AA, as in the web app. We checked against it as des
 | Landscape | Looked at on an iPhone SE | The panel sits beside the map, and the search stays in view. |
 | Refused location | Screen test with the system's own question | The app explains how to turn location on, and search still works. |
 
+On 2026-12-23 the audits were run again, after a change to how they are run. All of them passed on an iPhone 18 Pro. On an iPad Air, light and dark mode passed, and the largest text size did not finish because the Mac went to sleep. The iPhone SE was not run again.
+
 ## What the audit skips
 
 - The small "Legal" link that Apple draws on every map. The app cannot change its size.

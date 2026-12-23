@@ -29,6 +29,16 @@ xcodebuild test -project PharmacyFinder.xcodeproj -scheme PharmacyFinder \
 
 CI runs unit tests, functional screen tests and each of the three accessibility audits in separate XCTest invocations on one simulated iPhone 17 Pro with iOS 26.5, on a machine that is new for each run. Every group must pass the required `test` check. It uses Xcode 26.6 for now, because GitHub's Xcode 27 machines [overload once a simulator starts](https://github.com/actions/runner-images/issues/15553). The workflow retains XCTest result bundles and logs for investigating failures.
 
+### Test status on 23 December 2026
+
+The badge above may show "failing". This is what happened:
+
+- **On a Mac, everything passes.** All 35 unit tests, 4 functional screen tests and 4 accessibility audits passed on a simulated iPhone 18 Pro with iOS 27.3.
+- **On GitHub, the version before the latest fix passed twice** in its pull request. On `main`, five attempts ended before any test began, because GitHub [had no free Mac](https://github.com/actions/runner-images/issues/15291).
+- **The sixth attempt on `main` ran, and two tests failed.** The light and dark accessibility audits flagged text on the start screen, most likely the town names that Apple draws on the map. The dark audit had also been looking at a light screen. [Pull request 7](https://github.com/ed-ke-st/pharmacy-finder-ios/pull/7) fixes both audits, and shows whether GitHub has since found a Mac to test the fix.
+
+This is a demonstration, so we stopped asking GitHub for more attempts. For an app going into production, we would wait for every test to pass there before considering a release.
+
 ## How it works
 
 The pharmacy list ships inside the app as a dated snapshot. The app asks for your location only when you press the button, uses it once and works out the distances on the device. There is no backend, account or analytics. The nearest pharmacy and the next three appear as pins. Press a pin or a name to open its details, and the others fold away. "Directions in Google Maps" sends the pharmacy's position only.
