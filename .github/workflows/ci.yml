@@ -8,25 +8,74 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  suite:
+    name: ${{ matrix.suite }}
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [unit, functional, light, dark, largest-text]
     steps:
       - uses: actions/checkout@v5
-      - name: Pick a simulator
+      - name: Pick and boot a simulator
         run: |
+          set -euo pipefail
+          xcodebuild -version
           id=$(xcrun simctl list devices available --json \
-            | jq -r '[.devices | to_entries[] | select(.key | test("iOS-27")) | .value[] | select(.name | startswith("iPhone 18 Pro"))][0].udid')
+            | jq -er '[.devices | to_entries[] | select(.key | test("iOS-27")) | .value[] | select(.name | startswith("iPhone 18 Pro"))][0].udid')
           echo "DESTINATION=platform=iOS Simulator,id=$id" >> "$GITHUB_ENV"
-      - name: Build
-        run: xcodebuild build-for-testing -project PharmacyFinder.xcodeproj -scheme PharmacyFinder -destination "$DESTINATION" -derivedDataPath build -quiet
-      - name: Unit tests
-        run: xcodebuild test-without-building -project PharmacyFinder.xcodeproj -scheme PharmacyFinder -destination "$DESTINATION" -derivedDataPath build -only-testing:PharmacyFinderTests
-      # Apple's text scaling audit has a fixed time limit, which it runs into on GitHub's machines.
-      # Run that one on a Mac.
-      - name: Screen tests
+          xcrun simctl boot "$id" || [[ "$(xcrun simctl list devices booted --json | jq -r --arg id "$id" '[.devices[][] | select(.udid == $id)] | length')" -eq 1 ]]
+          xcrun simctl bootstatus "$id" -b
+      - name: Build and test
+        timeout-minutes: 29
+        env:
+          SUITE: ${{ matrix.suite }}
         run: |
-          xcodebuild test-without-building -project PharmacyFinder.xcodeproj -scheme PharmacyFinder -destination "$DESTINATION" -derivedDataPath build \
-            -collect-test-diagnostics never \
-            -only-testing:PharmacyFinderUITests \
-            -skip-testing:PharmacyFinderUITests/FinderUITests/testAccessibilityAuditOfTextScaling
+          set -euo pipefail
+          ui=PharmacyFinderUITests/FinderUITests
+          case "$SUITE" in
+            unit) selection=(-only-testing:PharmacyFinderTests) ;;
+            functional)
+              # All functional UI tests, including any subsequently added tests.
+              # The audit cases each have a separate runner.
+              selection=(-only-testing:PharmacyFinderUITests
+                "-skip-testing:$ui/testAccessibilityAuditInLightMode"
+                "-skip-testing:$ui/testAccessibilityAuditInDarkMode"
+                "-skip-testing:$ui/testAccessibilityAuditWithTheLargestText"
+                "-skip-testing:$ui/testAccessibilityAuditOfTextScaling")
+              ;;
+            light) selection=("-only-testing:$ui/testAccessibilityAuditInLightMode") ;;
+            dark) selection=("-only-testing:$ui/testAccessibilityAuditInDarkMode") ;;
+            largest-text) selection=("-only-testing:$ui/testAccessibilityAuditWithTheLargestText") ;;
+            *) exit 1 ;;
+          esac
+          mkdir -p results
+          xcodebuild test -project PharmacyFinder.xcodeproj -scheme PharmacyFinder \
+            -destination "$DESTINATION" -derivedDataPath build \
+            -parallel-testing-enabled NO -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 1200 -maximum-test-execution-time-allowance 1200 \
+            -resultBundlePath "results/$SUITE.xcresult" "${selection[@]}" \
+            2>&1 | tee "$SUITE.log"
+      - name: Upload test diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.suite }}-diagnostics
+          path: |
+            results/
+            ${{ matrix.suite }}.log
+          if-no-files-found: warn
+          retention-days: 7
+
+  # Keep a stable required status check for branch protection. All matrix
+  # jobs must pass, including the largest-text accessibility audit.
+  test:
+    runs-on: ubuntu-latest
+    needs: suite
+    if: always()
+    steps:
+      - name: Require every test group to pass
+        env:
+          RESULT: ${{ needs.suite.result }}
+        run: test "$RESULT" = success

@@ -27,6 +27,8 @@ xcodebuild test -project PharmacyFinder.xcodeproj -scheme PharmacyFinder \
 - **Unit tests** cover distance, ties, bad data, place search, permission, time limits and map fitting. `behavior.v1.json` holds the cases shared with the web app.
 - **Screen tests** use the real permission question with a simulated location, and run Apple's accessibility audit in light mode, dark mode and the largest text size. A fourth audit, of text scaling, runs out of time on GitHub's machines, so run it on a Mac.
 
+CI runs unit tests, functional screen tests and each of the three accessibility audits on separate simulators. Every group must pass the required `test` check. The workflow retains XCTest result bundles and logs for investigating failures.
+
 ## How it works
 
 The pharmacy list ships inside the app as a dated snapshot. The app asks for your location only when you press the button, uses it once and works out the distances on the device. There is no backend, account or analytics. The nearest pharmacy and the next three appear as pins. Press a pin or a name to open its details, and the others fold away. "Directions in Google Maps" sends the pharmacy's position only.
