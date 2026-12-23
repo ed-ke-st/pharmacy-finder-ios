@@ -61,7 +61,7 @@ final class CoreLocationProvider: NSObject, LocationProvider {
     /// The time limit starts here, so reading the permission question does not use it up.
     private func requestFix() {
         guard timer == nil else { return }
-        if let recent = manager.location, -recent.timestamp.timeIntervalSinceNow < Self.maximumAge {
+        if let recent = manager.location, isFresh(recent) {
             accept(recent)
             return
         }
@@ -72,9 +72,14 @@ final class CoreLocationProvider: NSObject, LocationProvider {
         manager.requestLocation()
     }
 
+    private func isFresh(_ location: CLLocation) -> Bool {
+        let age = -location.timestamp.timeIntervalSinceNow
+        return age >= 0 && age < Self.maximumAge
+    }
+
     private func accept(_ location: CLLocation) {
         // Core Location marks a fix it does not trust with a negative accuracy.
-        guard location.horizontalAccuracy >= 0,
+        guard isFresh(location), location.horizontalAccuracy.isFinite, location.horizontalAccuracy >= 0,
             let coordinates = Coordinates(
                 latitude: location.coordinate.latitude, longitude: location.coordinate.longitude)
         else {

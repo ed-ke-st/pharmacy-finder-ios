@@ -11,20 +11,23 @@ func foldedForSearch(_ text: String) -> String {
 }
 
 extension [Place] {
-    /// Places matching what the person typed. Names that start with the text come first.
+    /// Places matching what the person typed. Exact names come first, followed by prefixes and then other matches.
     /// Within each group the file's order is kept: municipal centres, then largest first.
     func matching(_ query: String) -> [Place] {
         let wanted = foldedForSearch(query)
         guard !wanted.isEmpty else { return [] }
+        var exact: [Place] = []
         var starts: [Place] = []
         var contains: [Place] = []
         for place in self {
-            if place.searchNames.contains(where: { $0.hasPrefix(wanted) }) {
+            if place.searchNames.contains(wanted) {
+                exact.append(place)
+            } else if place.searchNames.contains(where: { $0.hasPrefix(wanted) }) {
                 starts.append(place)
             } else if place.searchNames.contains(where: { $0.contains(wanted) }) {
                 contains.append(place)
             }
         }
-        return starts + contains
+        return exact + starts + contains
     }
 }

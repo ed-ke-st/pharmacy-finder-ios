@@ -93,6 +93,12 @@ private final class StubManager: CLLocationManager {
         #expect(manager.locationRequests == 1)
     }
 
+    @Test func refusesAStaleDelegateFix() async {
+        manager.fix = fix(age: 90)
+        #expect(await problem() == .unavailable)
+        #expect(manager.locationRequests == 1)
+    }
+
     @Test func aNewRequestEndsTheOldOne() async {
         let provider = CoreLocationProvider(manager: manager)
         let first = Task { () -> LocationProblem? in

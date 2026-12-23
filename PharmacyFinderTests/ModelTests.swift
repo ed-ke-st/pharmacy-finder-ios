@@ -159,6 +159,7 @@ private func dataset(_ records: String, date: String = "2026-12-22") -> Data {
     }
 
     @Test(arguments: [
+        ("Ii", "Ii"), ("Tervo", "Tervo"), ("Tervola", "Tervola"),
         ("helsinki", "Helsinki"), ("Åbo", "Turku"), ("abo", "Turku"), ("jarvenpaa", "Järvenpää"),
         ("kallio", "Kallio, Helsinki"), ("karkola", "Kärkölä"), ("maarianhamina", "Mariehamn"),
         ("Kallio, Helsinki", "Kallio, Helsinki"), ("kallio helsink", "Kallio, Helsinki"),

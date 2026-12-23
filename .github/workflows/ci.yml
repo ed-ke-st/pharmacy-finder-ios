@@ -9,24 +9,68 @@ permissions:
 
 jobs:
   test:
-    runs-on: xcode-27
-    timeout-minutes: 45
+    # On GitHub's xcode-27 machines a running simulator overloads everything since 16 December 2026:
+    # https://github.com/actions/runner-images/issues/15553. Go back to xcode-27 when that is solved.
+    runs-on: macos-26
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
       - name: Pick a simulator
         run: |
+          set -euo pipefail
+          xcodebuild -version
           id=$(xcrun simctl list devices available --json \
-            | jq -r '[.devices | to_entries[] | select(.key | test("iOS-27")) | .value[] | select(.name | startswith("iPhone 18 Pro"))][0].udid')
-          echo "DESTINATION=platform=iOS Simulator,id=$id" >> "$GITHUB_ENV"
+            | jq -er '[.devices | to_entries[] | select(.key | test("iOS-26-5")) | .value[] | select(.name | . == "iPhone 17 Pro")][0].udid')
+          echo "SIMULATOR_ID=$id" >> "$GITHUB_ENV"
       - name: Build
-        run: xcodebuild build-for-testing -project PharmacyFinder.xcodeproj -scheme PharmacyFinder -destination "$DESTINATION" -derivedDataPath build -quiet
-      - name: Unit tests
-        run: xcodebuild test-without-building -project PharmacyFinder.xcodeproj -scheme PharmacyFinder -destination "$DESTINATION" -derivedDataPath build -only-testing:PharmacyFinderTests
-      # Apple's text scaling audit has a fixed time limit, which it runs into on GitHub's machines.
-      # Run that one on a Mac.
-      - name: Screen tests
+        id: build
+        timeout-minutes: 10
         run: |
-          xcodebuild test-without-building -project PharmacyFinder.xcodeproj -scheme PharmacyFinder -destination "$DESTINATION" -derivedDataPath build \
-            -collect-test-diagnostics never \
-            -only-testing:PharmacyFinderUITests \
-            -skip-testing:PharmacyFinderUITests/FinderUITests/testAccessibilityAuditOfTextScaling
+          xcodebuild build-for-testing -project PharmacyFinder.xcodeproj -scheme PharmacyFinder \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath build -quiet
+      # After the build, because the two together are too much for the machine. "-b" starts it and waits.
+      - name: Start the simulator
+        id: simulator
+        if: always() && steps.build.outcome == 'success'
+        timeout-minutes: 25
+        run: |
+          xcrun simctl bootstatus "$SIMULATOR_ID" -b
+          # A new simulator sets itself up in the background for some minutes, and tests time out meanwhile.
+          for _ in $(seq 24); do
+            load=$(sysctl -n vm.loadavg | awk '{print int($2)}')
+            echo "$(date +%T) load $load"
+            if [ "$load" -lt 12 ]; then break; fi
+            sleep 30
+          done
+      - name: Unit tests
+        if: always() && steps.simulator.outcome == 'success'
+        timeout-minutes: 15
+        run: bash scripts/run-ci-suite.sh unit
+      - name: Exact town screen regression
+        if: always() && steps.simulator.outcome == 'success'
+        timeout-minutes: 15
+        run: bash scripts/run-ci-suite.sh exact-town
+      - name: Functional screen tests
+        if: always() && steps.simulator.outcome == 'success'
+        timeout-minutes: 25
+        run: bash scripts/run-ci-suite.sh functional
+      - name: Light accessibility audit
+        if: always() && steps.simulator.outcome == 'success'
+        timeout-minutes: 25
+        run: bash scripts/run-ci-suite.sh light
+      - name: Dark accessibility audit
+        if: always() && steps.simulator.outcome == 'success'
+        timeout-minutes: 25
+        run: bash scripts/run-ci-suite.sh dark
+      - name: Largest-text accessibility audit
+        if: always() && steps.simulator.outcome == 'success'
+        timeout-minutes: 29
+        run: bash scripts/run-ci-suite.sh largest-text
+      - name: Upload test diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: XCTest-diagnostics
+          path: results/
+          if-no-files-found: warn
+          retention-days: 7
