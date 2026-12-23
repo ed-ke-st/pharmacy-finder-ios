@@ -28,27 +28,32 @@ jobs:
             -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath build -quiet
       # After the build, because the two together are too much for the machine. "-b" starts it and waits.
       - name: Start the simulator
+        id: simulator
         if: always() && steps.build.outcome == 'success'
         timeout-minutes: 15
         run: xcrun simctl bootstatus "$SIMULATOR_ID" -b
       - name: Unit tests
-        if: always() && steps.build.outcome == 'success'
+        if: always() && steps.simulator.outcome == 'success'
         timeout-minutes: 15
         run: bash scripts/run-ci-suite.sh unit
+      - name: Exact town screen regression
+        if: always() && steps.simulator.outcome == 'success'
+        timeout-minutes: 15
+        run: bash scripts/run-ci-suite.sh exact-town
       - name: Functional screen tests
-        if: always() && steps.build.outcome == 'success'
+        if: always() && steps.simulator.outcome == 'success'
         timeout-minutes: 25
         run: bash scripts/run-ci-suite.sh functional
       - name: Light accessibility audit
-        if: always() && steps.build.outcome == 'success'
+        if: always() && steps.simulator.outcome == 'success'
         timeout-minutes: 25
         run: bash scripts/run-ci-suite.sh light
       - name: Dark accessibility audit
-        if: always() && steps.build.outcome == 'success'
+        if: always() && steps.simulator.outcome == 'success'
         timeout-minutes: 25
         run: bash scripts/run-ci-suite.sh dark
       - name: Largest-text accessibility audit
-        if: always() && steps.build.outcome == 'success'
+        if: always() && steps.simulator.outcome == 'success'
         timeout-minutes: 29
         run: bash scripts/run-ci-suite.sh largest-text
       - name: Upload test diagnostics

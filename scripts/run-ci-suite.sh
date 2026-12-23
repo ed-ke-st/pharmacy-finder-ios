@@ -10,10 +10,12 @@ ui=PharmacyFinderUITests/FinderUITests
 
 case "$suite" in
   unit) selection=(-only-testing:PharmacyFinderTests) ;;
+  exact-town) selection=("-only-testing:$ui/testSearchKeyPrefersExactTown") ;;
   functional)
     # The accessibility audits run separately; the text-scaling audit is local
     # because XCTest's own audit timeout has failed on hosted runners.
     selection=(-only-testing:PharmacyFinderUITests
+      "-skip-testing:$ui/testSearchKeyPrefersExactTown"
       "-skip-testing:$ui/testAccessibilityAuditInLightMode"
       "-skip-testing:$ui/testAccessibilityAuditInDarkMode"
       "-skip-testing:$ui/testAccessibilityAuditWithTheLargestText"
