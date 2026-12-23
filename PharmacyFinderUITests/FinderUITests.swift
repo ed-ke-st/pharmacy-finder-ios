@@ -155,10 +155,24 @@ final class FinderUITests: XCTestCase {
         continueAfterFailure = true
         app.launch()
         XCTAssertTrue(place.waitForExistence(timeout: 20))
-        // An iPad's start screen has room for many of the town names that Apple draws on the map,
-        // and this check reports them as missing text. The iPhone run checks the same screen.
-        let isPad = UIDevice.current.userInterfaceIdiom == .pad
-        audit("start, \(setting)", checks.filter { !(isPad && $0.type == .elementDetection) })
+        // GitHub's simulator has ignored the switch to dark mode, which left the dark audit checking
+        // a light screen. So look at the screen, and ask again if need be.
+        let isDark = setting == "dark"
+        waitUntil("the screen is \(isDark ? "dark" : "light")") {
+            if isScreenDark == isDark { return true }
+            XCUIDevice.shared.appearance = isDark ? .dark : .light
+            return false
+        }
+        audit("start, \(setting)", checks.filter { $0.type != .elementDetection })
+        // Apple draws town names on the map, and this check reports them as missing text.
+        let elements = checks.filter { $0.type == .elementDetection }
+        if !elements.isEmpty {
+            app.launchArguments.append("-without-map")
+            app.launch()
+            XCTAssertTrue(place.waitForExistence(timeout: 20))
+            audit("start without the map, \(setting)", elements)
+            app.launchArguments.removeLast()
+        }
         // An audit can leave the page scrolled, so the search starts afresh.
         app.launch()
         search("oulu")
@@ -168,6 +182,19 @@ final class FinderUITests: XCTestCase {
         // The contrast check compares pixels, so it needs the panels and the map to be still.
         Thread.sleep(forTimeInterval: 6)
         audit("results, \(setting)", checks)
+    }
+
+    /// Judged by the page colour at the left edge, under the clock.
+    private var isScreenDark: Bool {
+        guard let image = app.screenshot().image.cgImage,
+            let corner = image.cropping(to: CGRect(x: 4, y: image.height / 10, width: 8, height: 8))
+        else { return false }
+        var grey: UInt8 = 255
+        CGContext(
+            data: &grey, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 1,
+            space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue
+        )?.draw(corner, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        return grey < 128
     }
 
     /// Runs one check at a time, because all of them together can run out of time.

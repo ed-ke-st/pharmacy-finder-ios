@@ -17,7 +17,7 @@ The target is WCAG 2.2 level AA, as in the web app. We checked against it as des
 
 - The small "Legal" link that Apple draws on every map. The app cannot change its size.
 - Contrast for text that runs off the screen or under the home bar, because the audit compares pixels. In the results this is the data note, which the start screen's audit covers.
-- "Text not available to VoiceOver" on the iPad's start screen only. The audit reports the town names that Apple draws on the map. With the map removed the check passes, and the iPhone runs cover the same screen.
+- The town names that Apple draws on the map. The audit reports them as text that is not available to VoiceOver, so on the start screen that one check runs with the map taken away. It still covers all of the app's own text. The results screen keeps its map for every check.
 
 ## Choices worth knowing
 
