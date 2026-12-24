@@ -131,7 +131,8 @@ final class FinderUITests: XCTestCase {
     func testAccessibilityAuditInLightMode() throws { try auditStartAndResults("light", screenChecks) }
 
     func testAccessibilityAuditInDarkMode() throws {
-        XCUIDevice.shared.appearance = .dark
+        // Not XCUIDevice.shared.appearance, which GitHub's simulator ignores.
+        app.launchArguments.append("-dark")
         try auditStartAndResults("dark", screenChecks)
     }
 
@@ -155,14 +156,9 @@ final class FinderUITests: XCTestCase {
         continueAfterFailure = true
         app.launch()
         XCTAssertTrue(place.waitForExistence(timeout: 20))
-        // GitHub's simulator has ignored the switch to dark mode, which left the dark audit checking
-        // a light screen. So look at the screen, and ask again if need be.
+        // Without this, a dark mode that did not come on would pass as a second light audit.
         let isDark = setting == "dark"
-        waitUntil("the screen is \(isDark ? "dark" : "light")") {
-            if isScreenDark == isDark { return true }
-            XCUIDevice.shared.appearance = isDark ? .dark : .light
-            return false
-        }
+        waitUntil("the screen is \(isDark ? "dark" : "light")") { isScreenDark == isDark }
         audit("start, \(setting)", checks.filter { $0.type != .elementDetection })
         // Apple draws town names on the map, and this check reports them as missing text.
         let elements = checks.filter { $0.type == .elementDetection }
