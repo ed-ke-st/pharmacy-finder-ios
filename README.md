@@ -29,6 +29,17 @@ xcodebuild test -project PharmacyFinder.xcodeproj -scheme PharmacyFinder \
 
 CI runs unit tests, functional screen tests and each of the three accessibility audits in separate XCTest invocations on one simulated iPhone 17 Pro with iOS 26.5, on a machine that is new for each run. Every group must pass the required `test` check. It uses Xcode 26.6 for now, because GitHub's Xcode 27 machines [overload once a simulator starts](https://github.com/actions/runner-images/issues/15553). The workflow retains XCTest result bundles and logs for investigating failures.
 
+### Test status on 24 December 2026
+
+The badge above may show "failing". Many runs end before any test begins, because GitHub [has no free Mac](https://github.com/actions/runner-images/issues/15291). When a Mac was free, GitHub's runs also found real problems in our accessibility audits, though none in the app:
+
+- **Town names on the map.** The light and dark audits flagged text on the start screen, most likely the names that Apple draws on the map. That one check now runs without the map.
+- **Dark mode that stayed light.** GitHub's simulator ignores the system's dark mode switch, so the dark audit had been checking a light screen. The test now starts the app in dark mode, and fails if the screen is light.
+
+On a Mac, all 35 unit tests, 4 functional screen tests and 4 accessibility audits pass on a simulated iPhone 18 Pro with iOS 27.3. [Pull request 7](https://github.com/ed-ke-st/pharmacy-finder-ios/pull/7) has the fixes and their GitHub results.
+
+This is a demonstration, so we do not keep asking GitHub for more attempts. For an app going into production, we would wait for every test to pass there before considering a release.
+
 ## How it works
 
 The pharmacy list ships inside the app as a dated snapshot. The app asks for your location only when you press the button, uses it once and works out the distances on the device. There is no backend, account or analytics. The nearest pharmacy and the next three appear as pins. Press a pin or a name to open its details, and the others fold away. "Directions in Google Maps" sends the pharmacy's position only.

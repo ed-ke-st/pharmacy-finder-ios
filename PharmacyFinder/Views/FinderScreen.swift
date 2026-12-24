@@ -31,8 +31,7 @@ struct FinderScreen: View {
                 if isMapInline {
                     Color.page.ignoresSafeArea()
                 } else {
-                    PharmacyMap(finder: finder, gap: gap, isActive: showsResults, onTap: endSearch)
-                        .ignoresSafeArea()
+                    backdrop.ignoresSafeArea()
                 }
 
                 switch finder.data {
@@ -70,6 +69,24 @@ struct FinderScreen: View {
     }
 
     // MARK: Layouts
+
+    @ViewBuilder private var backdrop: some View {
+        #if DEBUG
+            // The accessibility audit reports the town names that Apple draws on the map as missing text.
+            // The tests take the map away for that one check, so that it can cover all of our own text.
+            if ProcessInfo.processInfo.arguments.contains("-without-map") {
+                Color.page
+            } else {
+                map
+            }
+        #else
+            map
+        #endif
+    }
+
+    private var map: some View {
+        PharmacyMap(finder: finder, gap: gap, isActive: showsResults, onTap: endSearch)
+    }
 
     private func startLayout(_ data: AppData, screen: GeometryProxy, isWide: Bool) -> some View {
         // Surfaces reach the screen's edges, and their content stays clear of the clock and home bar.

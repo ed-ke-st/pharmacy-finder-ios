@@ -13,11 +13,13 @@ The target is WCAG 2.2 level AA, as in the web app. We checked against it as des
 | Landscape | Looked at on an iPhone SE | The panel sits beside the map, and the search stays in view. |
 | Refused location | Screen test with the system's own question | The app explains how to turn location on, and search still works. |
 
+On 2026-12-23 the audits were run again, after a change to how they are run. All of them passed on an iPhone 18 Pro. On an iPad Air, light mode, dark mode and the largest text size passed. The largest text size needed a second try, because the Mac slept during the first. The iPhone SE was not run again.
+
 ## What the audit skips
 
 - The small "Legal" link that Apple draws on every map. The app cannot change its size.
 - Contrast for text that runs off the screen or under the home bar, because the audit compares pixels. In the results this is the data note, which the start screen's audit covers.
-- "Text not available to VoiceOver" on the iPad's start screen only. The audit reports the town names that Apple draws on the map. With the map removed the check passes, and the iPhone runs cover the same screen.
+- The town names that Apple draws on the map. The audit reports them as text that is not available to VoiceOver, so on the start screen that one check runs with the map taken away. It still covers all of the app's own text. The results screen keeps its map for every check.
 
 ## Choices worth knowing
 
