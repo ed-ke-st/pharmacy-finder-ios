@@ -65,11 +65,11 @@ A short tour of the code:
 - Most positions come from street addresses, so they can be some tens of metres from the door.
 - The app does not show opening hours, stock or travel time.
 - The text is in English only. It is all in `Strings.swift`, ready for Finnish and Swedish.
-- It has only run in the simulator, not on a real iPhone or with a person using VoiceOver. [docs/accessibility.md](docs/accessibility.md) lists what was checked and what still needs a person.
+- Edward tried the app on an iPad, and it worked as expected. On iPhone it has only run in the simulator, and no one has used it with VoiceOver. [docs/accessibility.md](docs/accessibility.md) lists what was checked and what still needs a person.
 
 ## How AI was used
 
-Claude wrote the code, tests and documentation, using the web app as the specification. Edward Stewart directed the design: a full-screen map, a round button that shrinks, a softly pulsing nearest pin, and results that fold. Edward also supplied the pharmacy pin, accepted the data source for this project and asked for accessibility to come first.
+Claude wrote most of the code, tests and documentation, using the web app as the specification. Codex made exact town names come first in the search, made the app reject outdated locations, and split the GitHub tests into groups. Edward Stewart directed the design: a full-screen map, a round button that shrinks, a softly pulsing nearest pin, and results that fold. Edward also supplied the pharmacy pin, accepted the data source for this project and asked for accessibility to come first.
 
 ## Licences
 

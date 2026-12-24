@@ -33,7 +33,7 @@ On 2026-12-23 the audits were run again, after a change to how they are run. All
 
 ## Still needs a person
 
-No one has used VoiceOver, Voice Control or a real iPhone with this app yet.
+Edward tried the app on an iPad, and it worked as expected. That was ordinary use, not an accessibility check. No one has used VoiceOver, Voice Control or a real iPhone with this app yet.
 
 1. **VoiceOver.** Find a pharmacy by location and by town. Is each answer read once, with its warning? Does focus land on the answer?
 2. **The location question.** Allow it, refuse it and ignore it with VoiceOver on. Is the outcome announced?
